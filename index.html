@@ -99,7 +99,7 @@ function render(){
  $('rows').innerHTML=a.slice(-12).reverse().map(x=>`<tr><td>${esc(x.time)}</td><td>${x.open}</td><td>${x.high}</td><td>${x.low}</td><td>${x.close}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">এখনো কোনো Candle যোগ হয়নি</td></tr>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function valid(c){return c.time&&[c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.open>0&&c.high>0&&c.low>0&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.high>=c.low}
+function valid(c){let m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(:\d\d)?$/.exec(c.time||'');if(!m)return false;let d=new Date(c.time);if(!(d.getFullYear()==m[1]&&d.getMonth()+1==m[2]&&d.getDate()==m[3]&&d.getHours()==m[4]&&d.getMinutes()==m[5])||d.getTime()>Date.now())return false;return [c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.open>0&&c.high>0&&c.low>0&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.high>=c.low}
 $('add').onclick=()=>{let c={time:$('time').value,open:num('open'),high:num('high'),low:num('low'),close:num('close')};if(!valid(c)){alert('OHLC ভুল বা অসম্পূর্ণ। High সর্বোচ্চ এবং Low সর্বনিম্ন হতে হবে।');return}let a=load();if(a.some(x=>x.time===c.time)){alert('এই Timestamp আগে থেকেই আছে।');return}a.push(c);a.sort((x,y)=>x.time.localeCompare(y.time));if(save(a)){['open','high','low','close'].forEach(id=>$(id).value='');render()}};
 $('clear').onclick=()=>{if(confirm('এই Market ও Timeframe-এর সব Candle মুছবে?')){localStorage.removeItem(key());render()}};
 $('market').onchange=render;$('tf').onchange=render;
