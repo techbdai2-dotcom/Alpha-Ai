@@ -1,10 +1,11 @@
-const CACHE_NAME = "alpha-ai-v2-3-shell-v2";
+const CACHE_NAME = "alpha-ai-v2-3-shell-v3";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./indicators.js"
 ];
 
 self.addEventListener("install", (event) => {
