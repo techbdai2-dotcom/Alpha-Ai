@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="ALPHA AI offline market analysis prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ALPHA AI V1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--text:#edf3ff;--muted:#9aabc4;--accent:#4da3ff;--good:#28c281;--bad:#ff6577}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 16px 16px;background:linear-gradient(135deg,#14233c,#101827);border-bottom:1px solid var(--line)}
+h1{font-size:23px;margin:0 0 5px;letter-spacing:.4px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:850px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+h2{font-size:16px;margin:0 0 12px}
+.row{display:flex;gap:9px;flex-wrap:wrap}.field{flex:1;min-width:110px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select,button{width:100%;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0c1627;color:var(--text);font:inherit}
+button{background:var(--accent);color:#071426;border:0;font-weight:700;cursor:pointer}
+button.secondary{background:#22334e;color:var(--text);border:1px solid var(--line)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:12px;background:#0c1627;border:1px solid var(--line);border-radius:11px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:18px}
+.notice{font-size:13px;color:var(--muted);line-height:1.55}
+.status{padding:12px;border-radius:10px;background:#1d2a40;border:1px solid var(--line);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow:auto;max-height:260px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px 25px}
+input[type=file]{padding:8px}
+@media(min-width:650px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>ALPHA AI <span style="color:#4da3ff">V1.0</span></h1><p>Offline Analysis Prototype · বাংলা / English</p></header>
+<main>
+<section class="card">
+<h2>Market Setup / বাজার নির্বাচন</h2>
+<div class="row">
+<div class="field"><label>Market</label><select id="market"><option>EUR/USD OTC</option><option>EUR/USD Regular</option><option>GBP/USD OTC</option><option>GBP/USD Regular</option><option>Other</option></select></div>
+<div class="field"><label>Chart Timeframe</label><select id="tf"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option></select></div>
+<div class="field"><label>Analysis Status</label><div class="status" id="status">ডেটা প্রয়োজন</div></div>
+</div>
+<p class="notice">OTC ও Regular ডেটা আলাদা রাখা হবে। Chart timeframe এবং trade expiry এক বিষয় নয়।</p>
+</section>
+<section class="card">
+<h2>Manual Candle Entry / হাতে ডেটা যোগ</h2>
+<div class="row">
+<div class="field"><label>Timestamp</label><input id="time" type="datetime-local"></div>
+<div class="field"><label>Open</label><input id="open" type="number" step="any" placeholder="1.08500"></div>
+<div class="field"><label>High</label><input id="high" type="number" step="any" placeholder="1.08540"></div>
+<div class="field"><label>Low</label><input id="low" type="number" step="any" placeholder="1.08480"></div>
+<div class="field"><label>Close</label><input id="close" type="number" step="any" placeholder="1.08530"></div>
+</div>
+<div class="actions"><button id="add">Add Candle</button><button class="secondary" id="clear">Clear Current Market</button></div>
+<p class="notice">শুধু সম্পূর্ণ এবং যাচাই করা OHLC মান যোগ করবে। উদাহরণমূলক বা অনুমান করা মানকে বাস্তব Quotex ডেটা হিসেবে ব্যবহার করবে না।</p>
+</section>
+<section class="card">
+<h2>CSV Import / Export</h2>
+<label>CSV ফাইল নির্বাচন (time,open,high,low,close)</label><input id="csv" type="file" accept=".csv,text/csv">
+<div class="actions"><button class="secondary" id="export">Export CSV</button><button class="secondary" id="template">Download Template</button></div>
+</section>
+<section class="card">
+<h2>Analysis Dashboard</h2>
+<div class="statgrid">
+<div class="stat"><small>Candles</small><strong id="count">0</strong></div>
+<div class="stat"><small>EMA 9</small><strong id="ema9">—</strong></div>
+<div class="stat"><small>EMA 21</small><strong id="ema21">—</strong></div>
+<div class="stat"><small>RSI 14</small><strong id="rsi">—</strong></div>
+</div>
+<p id="analysis" class="status" style="margin-top:10px">WAIT — পর্যাপ্ত ডেটা নেই</p>
+<p class="notice">এটি কেবল প্রাথমিক গাণিতিক বিশ্লেষণ। কোনো ফলাফল লাভের নিশ্চয়তা নয়; OTC ডেটার সত্যতা আলাদাভাবে যাচাই করতে হবে।</p>
+</section>
+<section class="card">
+<h2>Recent Candles / সাম্প্রতিক ডেটা</h2>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead><tbody id="rows"><tr><td colspan="5" style="text-align:center;color:#9aabc4">এখনো কোনো Candle যোগ হয়নি</td></tr></tbody></table></div>
+</section>
+</main>
+<footer>ALPHA AI V1.0 · Local-first prototype · No live Quotex connection</footer>
+<script>
+const $=id=>document.getElementById(id);
+let allData={};
+function key(){return 'alpha_v1_'+$('market').value+'_'+$('tf').value}
+function load(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch(e){return []}}
+function save(a){try{localStorage.setItem(key(),JSON.stringify(a));return true}catch(e){alert('Storage error: ডেটা সংরক্ষণ করা যায়নি। Export করে Backup নাও।');return false}}
+function num(id){return Number($(id).value)}
+function fmt(x){return Number.isFinite(x)?x.toFixed(5):'—'}
+function ema(vals,p){if(vals.length<p)return null;let k=2/(p+1),v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v}
+function rsi(vals,p=14){if(vals.length<=p)return null;let g=0,l=0;for(let i=vals.length-p;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)g+=d;else l-=d}g/=p;l/=p;if(g===0&&l===0)return 50;if(l===0)return 100;return 100-(100/(1+g/l))}
+function render(){
+ let a=load(),cl=a.map(x=>x.close),e9=ema(cl,9),e21=ema(cl,21),rv=rsi(cl);
+ $('count').textContent=a.length;$('ema9').textContent=fmt(e9);$('ema21').textContent=fmt(e21);$('rsi').textContent=rv===null?'—':rv.toFixed(1);
+ let msg='WAIT — অন্তত 22টি বৈধ Candle প্রয়োজন';
+ if(a.length>=22){if(e9>e21&&rv>50&&rv<70)msg='CALL CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else if(e9<e21&&rv<50&&rv>30)msg='PUT CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else msg='WAIT — Indicator একমত নয়'}
+ $('analysis').textContent=msg;$('status').textContent=a.length>=22?'ডেটা লোড হয়েছে':'ডেটা প্রয়োজন';
+ $('rows').innerHTML=a.slice(-12).reverse().map(x=>`<tr><td>${esc(x.time)}</td><td>${x.open}</td><td>${x.high}</td><td>${x.low}</td><td>${x.close}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">এখনো কোনো Candle যোগ হয়নি</td></tr>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function valid(c){return c.time&&[c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.open>0&&c.high>0&&c.low>0&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.high>=c.low}
+$('add').onclick=()=>{let c={time:$('time').value,open:num('open'),high:num('high'),low:num('low'),close:num('close')};if(!valid(c)){alert('OHLC ভুল বা অসম্পূর্ণ। High সর্বোচ্চ এবং Low সর্বনিম্ন হতে হবে।');return}let a=load();if(a.some(x=>x.time===c.time)){alert('এই Timestamp আগে থেকেই আছে।');return}a.push(c);a.sort((x,y)=>x.time.localeCompare(y.time));if(save(a)){['open','high','low','close'].forEach(id=>$(id).value='');render()}};
+$('clear').onclick=()=>{if(confirm('এই Market ও Timeframe-এর সব Candle মুছবে?')){localStorage.removeItem(key());render()}};
+$('market').onchange=render;$('tf').onchange=render;
+$('csv').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let lines=(await f.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);let head=lines.shift().split(',').map(x=>x.trim().toLowerCase());let ix=['time','open','high','low','close'].map(k=>head.indexOf(k));if(ix.some(i=>i<0))throw Error('Header হতে হবে: time,open,high,low,close');let a=load(),added=0;for(let line of lines){let p=line.split(',');let c={time:p[ix[0]]?.trim(),open:Number(p[ix[1]]),high:Number(p[ix[2]]),low:Number(p[ix[3]]),close:Number(p[ix[4]])};if(valid(c)&&!a.some(x=>x.time===c.time)){a.push(c);added++}}a.sort((x,y)=>x.time.localeCompare(y.time));save(a);render();alert(added+'টি Candle Import হয়েছে।')}catch(err){alert('CSV Import হয়নি: '+err.message)}e.target.value=''};
+$('export').onclick=()=>{let a=load();if(!a.length){alert('Export করার ডেটা নেই');return}download('time,open,high,low,close\n'+a.map(c=>[c.time,c.open,c.high,c.low,c.close].join(',')).join('\n'),'alpha_candles.csv','text/csv')};
+$('template').onclick=()=>download('time,open,high,low,close\n2026-12-04T10:01,1.08500,1.08540,1.08480,1.08530\n','alpha_csv_template.csv','text/csv');
+function download(content,name,type){let u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
