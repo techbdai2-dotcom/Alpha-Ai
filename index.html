@@ -95,7 +95,7 @@ function render(){
  $('count').textContent=a.length;$('ema9').textContent=fmt(e9);$('ema21').textContent=fmt(e21);$('rsi').textContent=rv===null?'—':rv.toFixed(1);
  let msg='WAIT — অন্তত 22টি বৈধ Candle প্রয়োজন';
  if(a.length>=22){if(e9>e21&&rv>50&&rv<70)msg='CALL CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else if(e9<e21&&rv<50&&rv>30)msg='PUT CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else msg='WAIT — Indicator একমত নয়'}
- if(a.length>=22){let m={M1:1,M5:5,M15:15,M30:30,H1:60}[$('tf').value],age=Date.now()-new Date(a[a.length-1].time).getTime();if(!(age<=3*m*60000))msg='WAIT — ডেটা পুরোনো (stale)';}
+ $('analysis').textContent=msg;$('status').textContent=a.length>=22?'ডেটা লোড হয়েছে':'ডেটা প্রয়োজন';  [$('tf').value],age=Date.now()-new Date(a[a.length-1].time).getTime();if(!(age<=3*m*60000))msg='WAIT — ডেটা পুরোনো (stale)';}
  $('rows').innerHTML=a.slice(-12).reverse().map(x=>`<tr><td>${esc(x.time)}</td><td>${x.open}</td><td>${x.high}</td><td>${x.low}</td><td>${x.close}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">এখনো কোনো Candle যোগ হয়নি</td></tr>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
