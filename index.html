@@ -111,4 +111,5 @@ function download(content,name,type){let u=URL.createObjectURL(new Blob([content
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();setInterval(render,30000);
 </script>
+<script src="indicators.js"></script>
 </body></html>
