@@ -108,6 +108,6 @@ $('export').onclick=()=>{let a=load();if(!a.length){alert('Export করার �
 $('template').onclick=()=>download('time,open,high,low,close\n2026-12-04T10:01,1.08500,1.08540,1.08480,1.08530\n','alpha_csv_template.csv','text/csv');
 function download(content,name,type){let u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-render();
+render();setInterval(render,30000);
 </script>
 </body></html>
