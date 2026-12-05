@@ -1,0 +1,14 @@
+
+{
+  "id": "./",
+  "name": "ALPHA AI V2.3 Research Build",
+  "short_name": "ALPHA AI",
+  "description": "Offline-first ALPHA AI market analysis app",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#101827"
+}
