@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "alpha-ai-v2-3-shell-v5";
+const CACHE_NAME = "alpha-ai-v2-3-shell-v6";
 
 const APP_SHELL = [
   "./",
@@ -8,7 +7,8 @@ const APP_SHELL = [
   "./icon.svg",
   "./indicators.js",
   "./backup.js",
-  "./backtest.js"
+  "./backtest.js",
+  "./check.js"
 ];
 self.addEventListener("install", (event) => {
   event.waitUntil(
