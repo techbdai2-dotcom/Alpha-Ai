@@ -35,15 +35,16 @@ input[type=file]{padding:8px}
 </style>
 </head>
 <body>
-<header> <main>
+<header><h1>ALPHA AI <span style="color:#4da3ff">V2.3</span></h1><p>Research Build · বাংলা / English</p></header>
+<main>
 <section class="card">
 <h2>Market Setup / বাজার নির্বাচন</h2>
 <div class="row">
 <div class="field"><label>Market</label><select id="market"><option>EUR/USD OTC</option><option>EUR/USD Regular</option><option>GBP/USD OTC</option><option>GBP/USD Regular</option><option>Other</option></select></div>
 <div class="field"><label>Chart Timeframe</label><select id="tf"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option></select></div>
-<div class="field"><label>Analysis Status</label><div class="status" id="status">ডেটা প্রয়োজন</div></div>
+<div class="field"><label>Analysis Status</label><div class="status" id="status">ডেটা প্রয়োজন</div></div>
 </div>
-<p class="notice">OTC ও Regular ডেটা আলাদা রাখা হবে। Chart timeframe এবং trade expiry এক বিষয় নয়।</p>
+<p class="notice">OTC ও Regular ডেটা আলাদা রাখা হবে। Chart timeframe এবং trade expiry এক বিষয় নয়।</p>
 </section>
 <section class="card">
 <h2>Manual Candle Entry / হাতে ডেটা যোগ</h2>
@@ -71,19 +72,20 @@ input[type=file]{padding:8px}
 <div class="stat"><small>RSI 14</small><strong id="rsi">—</strong></div>
 </div>
 <p id="analysis" class="status" style="margin-top:10px">WAIT — পর্যাপ্ত ডেটা নেই</p>
-<p class="notice">এটি কেবল প্রাথমিক গাণিতিক বিশ্লেষণ। কোনো ফলাফল লাভের নিশ্চয়তা নয়; OTC ডেটার সত্যতা আলাদাভাবে যাচাই করতে হবে।</p>
+<p class="notice">এটি কেবল প্রাথমিক গাণিতিক বিশ্লেষণ। কোনো ফলাফল লাভের নিশ্চয়তা নয়; OTC ডেটার সত্যতা আলাদাভাবে যাচাই করতে হবে।</p>
 </section>
 <section class="card">
 <h2>Recent Candles / সাম্প্রতিক ডেটা</h2>
-<div class="tablewrap"><table><thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead><tbody id="rows"><tr><td colspan="5" style="text-align:center;color:#9aabc4">এখনো কোনো Candle যোগ হয়নি</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead><tbody id="rows"><tr><td colspan="5" style="text-align:center;color:#9aabc4">এখনো কোনো Candle যোগ হয়নি</td></tr></tbody></table></div>
 </section>
 </main>
-<footer> <script>
+<footer>ALPHA AI V2.3 Research Build · Local-first · No live Quotex connection</footer>
+<script>
 const $=id=>document.getElementById(id);
 let allData={};
 function key(){return 'alpha_v1_'+$('market').value+'_'+$('tf').value}
 function load(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch(e){return []}}
-function save(a){try{localStorage.setItem(key(),JSON.stringify(a));return true}catch(e){alert('Storage error: ডেটা সংরক্ষণ করা যায়নি। Export করে Backup নাও।');return false}}
+function save(a){try{localStorage.setItem(key(),JSON.stringify(a));return true}catch(e){alert('Storage error: ডেটা সংরক্ষণ করা যায়নি। Export করে Backup নাও।');return false}}
 function num(id){return Number($(id).value)}
 function fmt(x){return Number.isFinite(x)?x.toFixed(5):'—'}
 function ema(vals,p){if(vals.length<p)return null;let k=2/(p+1),v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v}
@@ -91,18 +93,18 @@ function rsi(vals,p=14){if(vals.length<=p)return null;let g=0,l=0;for(let i=vals
 function render(){
  let a=load(),cl=a.map(x=>x.close),e9=ema(cl,9),e21=ema(cl,21),rv=rsi(cl);
  $('count').textContent=a.length;$('ema9').textContent=fmt(e9);$('ema21').textContent=fmt(e21);$('rsi').textContent=rv===null?'—':rv.toFixed(1);
- let msg='WAIT — অন্তত 22টি বৈধ Candle প্রয়োজন';
- if(a.length>=22){if(e9>e21&&rv>50&&rv<70)msg='CALL CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else if(e9<e21&&rv<50&&rv>30)msg='PUT CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else msg='WAIT — Indicator একমত নয়'}
+ let msg='WAIT — অন্তত 22টি বৈধ Candle প্রয়োজন';
+ if(a.length>=22){if(e9>e21&&rv>50&&rv<70)msg='CALL CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else if(e9<e21&&rv<50&&rv>30)msg='PUT CANDIDATE — শর্ত মিলেছে, নিশ্চিত Signal নয়';else msg='WAIT — Indicator একমত নয়'}
   if(a.length>=22){let m={M1:1,M5:5,M15:15,M30:30,H1:60}[$('tf').value],age=Date.now()-new Date(a[a.length-1].time).getTime();if(!(age<=3*m*60000))msg='WAIT — ডেটা পুরোনো (stale)';}
  $('analysis').textContent=msg;$('status').textContent=a.length>=22?'ডেটা লোড হয়েছে':'ডেটা প্রয়োজন';
- $('rows').innerHTML=a.slice(-12).reverse().map(x=>`<tr><td>${esc(x.time)}</td><td>${x.open}</td><td>${x.high}</td><td>${x.low}</td><td>${x.close}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">এখনো কোনো Candle যোগ হয়নি</td></tr>';
+ $('rows').innerHTML=a.slice(-12).reverse().map(x=>`<tr><td>${esc(x.time)}</td><td>${x.open}</td><td>${x.high}</td><td>${x.low}</td><td>${x.close}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">এখনো কোনো Candle যোগ হয়নি</td></tr>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function valid(c){let m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(:\d\d)?$/.exec(c.time||'');if(!m)return false;let d=new Date(c.time);if(!(d.getFullYear()==m[1]&&d.getMonth()+1==m[2]&&d.getDate()==m[3]&&d.getHours()==m[4]&&d.getMinutes()==m[5])||d.getTime()>Date.now())return false;return [c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.open>0&&c.high>0&&c.low>0&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.high>=c.low}
 $('add').onclick=()=>{let c={time:$('time').value,open:num('open'),high:num('high'),low:num('low'),close:num('close')};if(!valid(c)){alert('OHLC ভুল বা অসম্পূর্ণ। High সর্বোচ্চ এবং Low সর্বনিম্ন হতে হবে।');return}let a=load();if(a.some(x=>x.time===c.time)){alert('এই Timestamp আগে থেকেই আছে।');return}a.push(c);a.sort((x,y)=>x.time.localeCompare(y.time));if(save(a)){['open','high','low','close'].forEach(id=>$(id).value='');render()}};
 $('clear').onclick=()=>{if(confirm('এই Market ও Timeframe-এর সব Candle মুছবে?')){localStorage.removeItem(key());render()}};
 $('market').onchange=render;$('tf').onchange=render;
-$('csv').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let lines=(await f.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);let head=lines.shift().split(',').map(x=>x.trim().toLowerCase());let ix=['time','open','high','low','close'].map(k=>head.indexOf(k));if(ix.some(i=>i<0))throw Error('Header হতে হবে: time,open,high,low,close');let a=load(),added=0;for(let line of lines){let p=line.split(',');let c={time:p[ix[0]]?.trim(),open:Number(p[ix[1]]),high:Number(p[ix[2]]),low:Number(p[ix[3]]),close:Number(p[ix[4]])};if(valid(c)&&!a.some(x=>x.time===c.time)){a.push(c);added++}}a.sort((x,y)=>x.time.localeCompare(y.time));save(a);render();alert(added+'টি Candle Import হয়েছে।')}catch(err){alert('CSV Import হয়নি: '+err.message)}e.target.value=''};
+$('csv').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let lines=(await f.text()).replace(/^﻿/,'').trim().split(/\r?\n/);let head=lines.shift().split(',').map(x=>x.trim().toLowerCase());let ix=['time','open','high','low','close'].map(k=>head.indexOf(k));if(ix.some(i=>i<0))throw Error('Header হতে হবে: time,open,high,low,close');let a=load(),added=0;for(let line of lines){let p=line.split(',');let c={time:p[ix[0]]?.trim(),open:Number(p[ix[1]]),high:Number(p[ix[2]]),low:Number(p[ix[3]]),close:Number(p[ix[4]])};if(valid(c)&&!a.some(x=>x.time===c.time)){a.push(c);added++}}a.sort((x,y)=>x.time.localeCompare(y.time));save(a);render();alert(added+'টি Candle Import হয়েছে।')}catch(err){alert('CSV Import হয়নি: '+err.message)}e.target.value=''};
 $('export').onclick=()=>{let a=load();if(!a.length){alert('Export করার ডেটা নেই');return}download('time,open,high,low,close\n'+a.map(c=>[c.time,c.open,c.high,c.low,c.close].join(',')).join('\n'),'alpha_candles.csv','text/csv')};
 $('template').onclick=()=>download('time,open,high,low,close\n2026-12-04T10:01,1.08500,1.08540,1.08480,1.08530\n','alpha_csv_template.csv','text/csv');
 function download(content,name,type){let u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
