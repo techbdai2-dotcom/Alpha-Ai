@@ -18,3 +18,4 @@
     return old.apply(this, arguments);
   };
 })();
+(function () { var s = document.createElement('script'); s.src = 'scanner.js'; document.body.appendChild(s); })();
