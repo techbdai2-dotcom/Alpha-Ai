@@ -1,4 +1,4 @@
-const CACHE_NAME = "alpha-ai-v2-3-shell-v10";
+const CACHE_NAME = "alpha-ai-v2-3-shell-v11";
 
 const APP_SHELL = [
   "./",
@@ -12,7 +12,8 @@ const APP_SHELL = [
   "./scanner.js",
   "./pairs.js",
   "./walkforward.js",
-  "./dataimport.js"
+  "./dataimport.js",
+  "./quality.js"
 ];
 
 self.addEventListener("install", (event) => {
