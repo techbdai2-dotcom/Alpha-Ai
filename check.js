@@ -22,3 +22,4 @@
 (function () { var s = document.createElement('script'); s.src = 'pairs.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'walkforward.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'dataimport.js'; document.body.appendChild(s); })();
+(function () { var s = document.createElement('script'); s.src = 'quality.js'; document.body.appendChild(s); })();
