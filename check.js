@@ -25,3 +25,4 @@
 (function () { var s = document.createElement('script'); s.src = 'quality.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'report.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'levels.js'; document.body.appendChild(s); })();
+(function () { var s = document.createElement('script'); s.src = 'feedcheck.js'; document.body.appendChild(s); })();
