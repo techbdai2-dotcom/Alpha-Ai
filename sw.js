@@ -1,4 +1,4 @@
-const CACHE_NAME = "alpha-ai-v2-3-shell-v14";
+const CACHE_NAME = "alpha-ai-v2-3-shell-v15";
 
 const APP_SHELL = [
   "./",
