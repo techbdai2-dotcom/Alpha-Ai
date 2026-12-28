@@ -34,7 +34,14 @@
       var c = a[i];
       if (c.open === c.high && c.high === c.low && c.low === c.close) flat++;
       if (REG[mk] && closed(c.time)) cl_n++;
-      if (i) { var dt = utc(c.time) - utc(a[i - 1].time); if (dt > step) { gaps++; missing += Math.round(dt / step) - 1; } }
+      if (i) {
+        var dt = utc(c.time) - utc(a[i - 1].time);
+        if (dt > step) {
+          var steps = Math.round(dt / step) - 1, lost = 0, k, base = utc(a[i - 1].time);
+          for (k = 1; k <= steps; k++) { if (!(REG[mk] && closed(new Date(base + k * step).toISOString().slice(0, 16)))) lost++; }
+          if (lost) { gaps++; missing += lost; }
+        }
+      }
     }
     for (i = 21; i < a.length - 1; i++) {
       var p = cl.slice(0, i + 1), f = ema(p, 9), s = ema(p, 21), v = rsi(p), side = 0;
@@ -51,7 +58,7 @@
     L.push('');
     L.push('DATA');
     L.push('Candles: ' + a.length + ' | ' + a[0].time.replace('T', ' ') + ' to ' + a[a.length - 1].time.replace('T', ' ') + ' (Bangladesh time if imported that way)');
-    L.push('Gaps: ' + gaps + ' | Missing candles: ' + missing + ' | Flat candles: ' + flat + (REG[mk] ? ' | Closed-market candles: ' + cl_n : ''));
+    L.push('Gaps: ' + gaps + ' | Missing candles: ' + missing + (REG[mk] ? ' (weekend closure not counted)' : '') + ' | Flat candles: ' + flat + (REG[mk] ? ' | Closed-market candles: ' + cl_n : ''));
     L.push('');
     L.push('RULE: CALL if EMA9>EMA21 and 50<RSI14<70; PUT if EMA9<EMA21 and 30<RSI14<50. Result = direction of next candle close. Payout, expiry, delay not modeled.');
     L.push('');
