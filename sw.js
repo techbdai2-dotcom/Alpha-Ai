@@ -17,8 +17,8 @@ const APP_SHELL = [
   "./report.js",
   "./levels.js",
   "./feedcheck.js",
-  "./journal.js"
-];
+  "./journal.js",
+];"./shotread.js"
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
