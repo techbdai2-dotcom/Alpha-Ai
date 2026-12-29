@@ -27,3 +27,4 @@
 (function () { var s = document.createElement('script'); s.src = 'levels.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'feedcheck.js'; document.body.appendChild(s); })();
 (function () { var s = document.createElement('script'); s.src = 'journal.js'; document.body.appendChild(s); })();
+(function () { var s = document.createElement('script'); s.src = 'structure.js'; document.body.appendChild(s); })();
