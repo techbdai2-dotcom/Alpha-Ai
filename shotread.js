@@ -98,7 +98,8 @@
         loPct: c.bb === null ? null : 100 * (c.low - c.bb) / rg
       };
     });
-    return { ok: true, layout: P === PROFILES.landscape ? 'landscape' : 'portrait', s: s, candles: kept, forming: forming, dropped: dropped, pitch: pitch, gaps: gaps, dup: dup, bull: bull, bear: bear, warn: warn, recent: recent };
+    var noteN = Math.round(P.blocked[0][2] * s / pitch);
+    return { ok: true, x1: x1, hiddenLeft: noteN, layout: P === PROFILES.landscape ? 'landscape' : 'portrait', s: s, candles: kept, forming: forming, dropped: dropped, pitch: pitch, gaps: gaps, dup: dup, bull: bull, bear: bear, warn: warn, recent: recent };
   }
   window.alphaShotRead = analyse;
 
@@ -148,8 +149,10 @@
         res.recent.forEach(function (r, j) {
           t += '\n' + (j + 1) + '. ' + r.dir + ' | size x' + f(r.sizeVsAvg, 2) + ' of recent avg | body ' + f(r.bodyPct, 0) + '% | upper wick ' + f(r.upPct, 0) + '% | lower wick ' + f(r.loPct, 0) + '%';
         });
-        t += '\n\nPrices: unavailable (not read from the image).';
+        t += '\n\nNot read: prices, and roughly the leftmost ' + res.hiddenLeft + ' candle positions (hidden behind the left buttons).';
         out.textContent = t;
+        window.alphaShotResult = res;
+        window.dispatchEvent(new CustomEvent('alpha-shot', { detail: { res: res, canvas: cv } }));
       } catch (e) { out.textContent = 'Error: ' + e.message; }
       URL.revokeObjectURL(url);
     };
