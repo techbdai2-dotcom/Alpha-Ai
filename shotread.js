@@ -1,18 +1,28 @@
 // ALPHA AI - Screenshot Reader (Beta, stage 1). Reads candle shapes from a Quotex landscape screenshot.
 // Output is PIXEL GEOMETRY only (no prices). Research tool, not a signal.
 (function () {
-  var REF_W = 2400; // layout calibrated on 2400x1080 landscape Quotex screenshots, default green/red candles
+  // Layout profiles (reference pixel coordinates). Calibrated on Quotex default green/red candles, no indicators.
+  var PROFILES = {
+    landscape: { ref: 2400, minAr: 2.0, maxAr: 2.5, region: [0, 205, 1745, 975], minCandles: 40, leftDrop: 200,
+      blocked: [[0, 235, 170, 585], [945, 895, 1115, 975], [170, 225, 440, 300]] },
+    portrait: { ref: 1080, minAr: 0.4, maxAr: 0.5, region: [0, 110, 900, 1635], minCandles: 25, leftDrop: 170,
+      blocked: [[0, 130, 165, 485], [165, 125, 450, 205]] }
+  };
 
   function analyse(d, W, H) {
-    var s = W / REF_W, ar = W / H, i, x, y;
-    if (ar < 2.0 || ar > 2.5) return { reject: 'Unsupported shape (width/height = ' + ar.toFixed(2) + '). Use a full landscape Quotex screenshot (about 2.2).' };
-    if (W < 1200) return { reject: 'Image too small (' + W + ' px wide). Use at least 1200 px.' };
+    var ar = W / H, i, x, y, P = null;
+    if (ar >= PROFILES.landscape.minAr && ar <= PROFILES.landscape.maxAr) P = PROFILES.landscape;
+    else if (ar >= PROFILES.portrait.minAr && ar <= PROFILES.portrait.maxAr) P = PROFILES.portrait;
+    if (!P) return { reject: 'Unsupported shape (width/height = ' + ar.toFixed(2) + '). Use a full Quotex screenshot: landscape (about 2.2) or portrait (about 0.45).' };
+    var s = W / P.ref;
+    if (W < (P === PROFILES.landscape ? 1200 : 700)) return { reject: 'Image too small (' + W + ' px wide). Use the original full-size screenshot.' };
     var N = W * H, g = new Uint8Array(N), r = new Uint8Array(N);
-    var x0 = 0, x1 = Math.round(1745 * s), y0 = Math.round(205 * s), y1 = Math.round(975 * s);
+    var x0 = Math.round(P.region[0] * s), x1 = Math.round(P.region[2] * s), y0 = Math.round(P.region[1] * s), y1 = Math.round(P.region[3] * s);
     function blocked(px, py) {
-      if (px < 170 * s && py >= 235 * s && py <= 585 * s) return true;      // left floating buttons
-      if (px >= 945 * s && px <= 1115 * s && py >= 895 * s) return true;    // zoom buttons
-      if (px >= 170 * s && px <= 440 * s && py >= 225 * s && py <= 300 * s) return true; // clock / info icons
+      for (var k = 0; k < P.blocked.length; k++) {
+        var b = P.blocked[k];
+        if (px >= b[0] * s && px <= b[2] * s && py >= b[1] * s && py <= b[3] * s) return true;
+      }
       return false;
     }
     for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
@@ -59,9 +69,9 @@
     cands.sort(function (a, b) { return a.x - b.x; });
     var kept = [], dropped = [];
     cands.forEach(function (c) {
-      if (c.bt === null && c.x < 200 * s) dropped.push(c); else kept.push(c);
+      if (c.bt === null && c.x < P.leftDrop * s) dropped.push(c); else kept.push(c);
     });
-    if (kept.length < 40) return { reject: 'Only ' + kept.length + ' candles found (need 40+). Zoom so 60-80 candles are visible, default colours, no overlays.', candles: kept, dropped: dropped, s: s };
+    if (kept.length < P.minCandles) return { reject: 'Only ' + kept.length + ' candles found (need ' + P.minCandles + '+). Zoom out a little, default colours, no overlays.', candles: kept, dropped: dropped, s: s };
     var forming = kept.pop(); // rightmost candle is still forming
     var df = [];
     for (i = 1; i < kept.length; i++) df.push(kept[i].x - kept[i - 1].x);
@@ -72,7 +82,7 @@
     kept.forEach(function (c) { if (c.col === 'G') bull++; else bear++; });
     var noBody = kept.filter(function (c) { return c.bt === null; }).length;
     var warn = [];
-    if (pitch < 8 * s || pitch > 30 * s) warn.push('Candle spacing ' + pitch.toFixed(1) + ' px is unusual. Check zoom level.');
+    if (pitch < 8 * s || pitch > 40 * s) warn.push('Candle spacing ' + pitch.toFixed(1) + ' px is unusual. Check zoom level.');
     if (gaps) warn.push(gaps + ' irregular gap(s) between candles (hidden or missing candles).');
     if (dup) warn.push(dup + ' possible split/duplicate candle(s).');
     if (noBody) warn.push(noBody + ' candle(s) without a readable body.');
@@ -88,7 +98,7 @@
         loPct: c.bb === null ? null : 100 * (c.low - c.bb) / rg
       };
     });
-    return { ok: true, s: s, candles: kept, forming: forming, dropped: dropped, pitch: pitch, gaps: gaps, dup: dup, bull: bull, bear: bear, warn: warn, recent: recent };
+    return { ok: true, layout: P === PROFILES.landscape ? 'landscape' : 'portrait', s: s, candles: kept, forming: forming, dropped: dropped, pitch: pitch, gaps: gaps, dup: dup, bull: bull, bear: bear, warn: warn, recent: recent };
   }
   window.alphaShotRead = analyse;
 
@@ -99,7 +109,7 @@
     '<button id="srRun" style="margin-top:10px">Analyse Screenshot</button>' +
     '<p id="srOut" class="status" style="margin-top:10px;white-space:pre-line">No screenshot analysed yet</p>' +
     '<canvas id="srCv" style="width:100%;height:auto;margin-top:8px;border-radius:8px;display:none"></canvas>' +
-    '<p class="notice">এটি শুধু Candle-এর আকার (pixel) পড়ে, কোনো দাম বা ভবিষ্যদ্বাণী দেয় না। শুধু Quotex-এর landscape screenshot, default সবুজ/লাল Candle, Indicator ছাড়া চার্ট ধরে বানানো। শেষ (ডানের) Candle এখনো তৈরি হচ্ছে বলে বাদ যায়। ছবির ওপর হলুদ বক্স দেখে নিজে মিলিয়ে নিন: বক্স ঠিক না বসলে ফলাফল বিশ্বাস করবেন না।</p>';
+    '<p class="notice">এটি শুধু Candle-এর আকার (pixel) পড়ে, কোনো দাম বা ভবিষ্যদ্বাণী দেয় না। শুধু Quotex-এর পুরো মাপের screenshot (landscape বা portrait), default সবুজ/লাল Candle, Indicator ছাড়া চার্ট ধরে বানানো। শেষ (ডানের) Candle এখনো তৈরি হচ্ছে বলে বাদ যায়। ছবির ওপর হলুদ বক্স দেখে নিজে মিলিয়ে নিন: বক্স ঠিক না বসলে ফলাফল বিশ্বাস করবেন না।</p>';
   document.querySelector('main').appendChild(card);
   var out = card.querySelector('#srOut'), cv = card.querySelector('#srCv');
 
