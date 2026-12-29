@@ -165,4 +165,4 @@
     download(JSON.stringify({ app: 'ALPHA AI', type: 'journal', version: 1, trades: a }), 'alpha_journal.json', 'application/json');
   };
   render();
-})();
+})();(function () { var s = document.createElement('script'); s.src = 'shotread.js'; document.body.appendChild(s); })();
