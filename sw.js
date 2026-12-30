@@ -1,4 +1,4 @@
-const CACHE_NAME = "alpha-ai-v2-3-shell-v18";
+const CACHE_NAME = "alpha-ai-v2-3-shell-v19";
 
 const APP_SHELL = [
   "./",
@@ -19,7 +19,8 @@ const APP_SHELL = [
   "./feedcheck.js",
   "./journal.js",
   "./shotread.js",
-  "./structure.js"
+  "./structure.js",
+  "./predlab.js"
 ];
 
 self.addEventListener("install", (event) => {
